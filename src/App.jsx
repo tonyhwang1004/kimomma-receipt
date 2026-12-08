@@ -451,6 +451,30 @@ export default function App() {
             style={{ flex: 1, padding: "14px", borderRadius: 14, border: `1.5px solid ${C.border}`, background: C.card, fontSize: 14, fontWeight: 500, color: C.textLight, cursor: "pointer", fontFamily: "inherit" }}>✏️ 수동 입력</button>
         </div>
 
+        {records.length > 0 && (
+          <>
+            <div style={{ fontSize: 15, fontWeight: 700, color: C.text, marginBottom: 14 }}>🕐 방금 올린 영수증</div>
+            {records.slice(0, 5).map((r, idx) => {
+              const at = r.created_at ? new Date(r.created_at) : null;
+              const isToday = at && at.toDateString() === new Date().toDateString();
+              const hhmm = at ? at.toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit", hour12: false }) : "";
+              return (
+              <div key={r.id} style={{ background: idx === 0 && isToday ? C.successLight : C.card, borderRadius: 14, padding: "14px 18px", marginBottom: 8, border: `1px solid ${idx === 0 && isToday ? C.success : C.border}`, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ fontSize: 15, fontWeight: 600, color: C.text }}>
+                    {r.name}
+                    {isToday && <span style={{ marginLeft: 8, fontSize: 11, fontWeight: 700, color: "#fff", background: C.success, borderRadius: 8, padding: "2px 7px", verticalAlign: "middle" }}>오늘 {hhmm} 저장</span>}
+                  </div>
+                  <div style={{ fontSize: 11, color: C.textLight, marginTop: 3, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{r.date}{r.memo ? ` · ${r.memo}` : ""}</div>
+                </div>
+                <div style={{ fontSize: 15, fontWeight: 700, color: C.primary, whiteSpace: "nowrap", marginLeft: 10 }}>{money(r.amount)}</div>
+              </div>
+              );
+            })}
+            <div style={{ height: 14 }} />
+          </>
+        )}
+
         {byName.length > 0 && (
           <>
             <div style={{ fontSize: 15, fontWeight: 700, color: C.text, marginBottom: 14, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
@@ -476,21 +500,6 @@ export default function App() {
             <div style={{ fontSize: 16, fontWeight: 600, marginBottom: 8, color: C.text }}>영수증을 촬영해보세요!</div>
             <div style={{ fontSize: 14, lineHeight: 1.6 }}>어느 기기에서 찍어도<br />모든 기기에서 바로 확인됩니다 ☁️</div>
           </div>
-        )}
-
-        {records.length > 0 && (
-          <>
-            <div style={{ fontSize: 15, fontWeight: 700, color: C.text, marginTop: 12, marginBottom: 14 }}>🕐 최근 영수증</div>
-            {records.slice(0, 5).map((r) => (
-              <div key={r.id} style={{ background: C.card, borderRadius: 14, padding: "14px 18px", marginBottom: 8, border: `1px solid ${C.border}`, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <div>
-                  <div style={{ fontSize: 14, fontWeight: 600, color: C.text }}>{r.name}</div>
-                  <div style={{ fontSize: 11, color: C.textLight, marginTop: 2 }}>{r.date}{r.memo ? ` · ${r.memo}` : ""}</div>
-                </div>
-                <div style={{ fontSize: 15, fontWeight: 700, color: C.primary }}>{money(r.amount)}</div>
-              </div>
-            ))}
-          </>
         )}
 
         <div style={{ textAlign: "center", padding: "20px 0 10px", fontSize: 11, color: C.textLight }}>
