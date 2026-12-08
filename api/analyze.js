@@ -21,7 +21,9 @@ export default async function handler(req, res) {
 
   try {
     console.log("Anthropic API 호출 시작...");
-    console.log("모델: claude-sonnet-4-5");
+    // 모델이 종료되면 Vercel 환경변수 ANTHROPIC_MODEL만 바꾸면 됨 (2026-12-08: sonnet-4-5 종료로 교체)
+    const MODEL = process.env.ANTHROPIC_MODEL || "claude-sonnet-5-5";
+    console.log("모델:", MODEL);
     console.log("이미지 타입:", mediaType);
     console.log("이미지 크기:", Math.round(image.length / 1024), "KB (base64)");
 
@@ -33,7 +35,7 @@ export default async function handler(req, res) {
         "anthropic-version": "2023-06-01",
       },
       body: JSON.stringify({
-        model: "claude-sonnet-4-5",
+        model: MODEL,
 
         max_tokens: 1000,
         messages: [

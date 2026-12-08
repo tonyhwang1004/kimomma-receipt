@@ -137,17 +137,35 @@ export default function App() {
       });
       setView("confirm");
     } catch (e) {
-      setError("영수증 인식에 실패했어요. 다시 시도하거나 수동 입력해 주세요.");
+      setError("영수증 인식에 실패했어요. 다시 시도하거나 수동 입력해 주세요." + (e?.message ? ` (${e.message})` : ""));
     }
     setLoading(false);
   };
 
+  // 큰 원본 사진(아이폰 HEIC·수 MB)을 그대로 보내면 서버 용량 제한에 걸림 → 긴 쪽 1600px JPEG로 줄여서 전송
+  const shrinkImage = (file) => new Promise((resolve) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const k = Math.min(1, 1600 / Math.max(img.width, img.height));
+      const cv = document.createElement("canvas");
+      cv.width = Math.round(img.width * k);
+      cv.height = Math.round(img.height * k);
+      cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+      resolve({ base64: cv.toDataURL("image/jpeg", 0.85).split(",")[1], mediaType: "image/jpeg" });
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); resolve(null); };
+    img.src = url;
+  });
+
   const handleFile = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const base64 = await toBase64(file);
-    analyzeReceipt(base64, file.type || "image/jpeg");
     e.target.value = "";
+    const small = await shrinkImage(file);
+    if (small) analyzeReceipt(small.base64, small.mediaType);
+    else analyzeReceipt(await toBase64(file), file.type || "image/jpeg");
   };
 
   // ── Supabase에 저장
